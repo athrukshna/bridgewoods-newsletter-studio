@@ -315,7 +315,7 @@ function StepPreview({ doc, onGenerate }){
       <div style={{display:'flex',justifyContent:'center',gap:10,marginTop:20}}>
         <Btn kind="primary" icon={I.pdf} onClick={onGenerate}>Download PDF</Btn>
       </div>
-      <p style={{textAlign:'center',color:'var(--muted)',fontSize:12,marginTop:10}}>Opens your browser’s print dialog — choose “Save as PDF”.</p>
+      <p style={{textAlign:'center',color:'var(--muted)',fontSize:12,marginTop:10}}>Opens your browser’s print dialog — choose “Save as PDF”. It saves as one continuous page, ideal for emailing.</p>
     </div>
   );
 }

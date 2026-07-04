@@ -106,7 +106,37 @@ function App(){
   const labels = STEP_LABELS[doc.type] || STEP_LABELS.weekly;
   const last = steps.length - 1;
 
-  const generate = () => { try { window.print(); } catch(e){} };
+  // Download as a SINGLE continuous page (no A4 pagination / no bottom whitespace).
+  // We measure the newsletter at its design width and set @page to that exact size,
+  // so the PDF is one tall sheet that matches the on-screen preview 1:1.
+  const generate = () => {
+    try {
+      const pl = document.querySelector('.printlayer');
+      const nl = pl && pl.querySelector('.nlP');
+      let styleEl = null;
+      if (nl) {
+        // Temporarily lay the (normally hidden) print copy out off-screen to measure it.
+        const prev = pl.getAttribute('style') || '';
+        pl.style.cssText = 'display:block;position:absolute;left:-10000px;top:0;';
+        const hpx = nl.scrollHeight;               // height in CSS px at the 816px design width
+        pl.style.cssText = prev;                   // restore (back to display:none)
+        const PX_TO_MM = 25.4 / 96;
+        const wmm = (816 * PX_TO_MM).toFixed(1);   // ≈ 215.9mm — matches the design width
+        const hmm = (hpx * PX_TO_MM + 2).toFixed(1); // +2mm safety so nothing clips onto a 2nd page
+        styleEl = document.createElement('style');
+        styleEl.id = 'dyn-continuous-page';
+        styleEl.textContent =
+          '@page{size:' + wmm + 'mm ' + hmm + 'mm;margin:0;}' +
+          '@media print{.printlayer .nlP{width:816px!important;min-height:0!important;' +
+          'padding:24px!important;background:var(--bg)!important;box-shadow:none!important;gap:16px!important;}}';
+        document.head.appendChild(styleEl);
+      }
+      window.print();
+      const cleanup = () => { if (styleEl && styleEl.parentNode) styleEl.parentNode.removeChild(styleEl); window.removeEventListener('afterprint', cleanup); };
+      window.addEventListener('afterprint', cleanup);
+      setTimeout(cleanup, 60000);
+    } catch(e){}
+  };
 
   if (phase === 'start') {
     return <Start value={{ ...doc.session, type:doc.type }}
