@@ -22,13 +22,16 @@ const PREVIEW_CSS = `
 .nlP .tab h2{font-family:'Jost',sans-serif;font-weight:600;font-size:12px;letter-spacing:1px;text-transform:uppercase;color:#fff;margin:0;white-space:nowrap;}
 .nlP .tab .ic{width:18px;height:18px;border-radius:6px;background:rgba(255,255,255,.22);flex:0 0 auto;}
 .nlP .cbody{padding:15px 18px 17px;}
-.nlP .photo{height:230px;border-radius:16px;overflow:hidden;position:relative;background:#efe3cf;display:flex;align-items:flex-end;border:1px solid rgba(111,1,32,.12);}
+.nlP .photo{height:300px;border-radius:16px;overflow:hidden;position:relative;background:#efe3cf;display:flex;align-items:flex-end;border:1px solid rgba(111,1,32,.12);}
 .nlP .photo.ph{background:repeating-linear-gradient(135deg,rgba(111,1,32,.06) 0 12px,rgba(111,1,32,0) 12px 24px),#efe3cf;align-items:center;justify-content:center;}
 .nlP .photo .img{position:absolute;inset:0;background-size:cover;background-position:center;}
 .nlP .photo .cap{position:relative;z-index:1;width:100%;background:linear-gradient(transparent,rgba(0,0,0,.62));color:#fff;padding:30px 20px 14px;font-size:13px;font-weight:600;}
 .nlP .photo .phtxt{font-family:'Jost',monospace;font-size:11px;letter-spacing:1px;color:rgba(111,1,32,.55);background:#fff;padding:5px 12px;border-radius:6px;border:1px dashed rgba(111,1,32,.3);}
-.nlP .grid{display:grid;grid-template-columns:1fr 1fr;gap:16px;}
+.nlP .grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:16px;align-items:start;}
 .nlP .col{display:flex;flex-direction:column;gap:16px;}
+/* masonry: blocks self-adjust to their content and auto-balance across columns */
+.nlP .masonry{column-count:2;column-gap:16px;}
+.nlP .masonry>.card{break-inside:avoid;-webkit-column-break-inside:avoid;page-break-inside:avoid;margin-bottom:16px;}
 .nlP .lead{font-family:'Jost',sans-serif;font-weight:600;font-size:17px;line-height:1.25;color:var(--ink);margin:0 0 7px;}
 .nlP p{font-size:13px;line-height:1.55;color:#564b43;margin:0;}
 .nlP .classes{display:flex;flex-direction:column;gap:11px;}
@@ -53,9 +56,9 @@ const PREVIEW_CSS = `
 .nlP .ask{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:8px;}
 .nlP .ask li{font-size:12.5px;line-height:1.4;color:var(--ink);padding-left:18px;position:relative;font-weight:500;}
 .nlP .ask li::before{content:"";position:absolute;left:0;top:5px;width:8px;height:8px;border-radius:50%;border:2px solid var(--plum);}
-.nlP .gal{display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px;}
-.nlP .gal .g{aspect-ratio:4/3;border-radius:9px;background-size:cover;background-position:center;background-color:#efe3cf;position:relative;overflow:hidden;}
-.nlP .gal .g .gc{position:absolute;left:0;right:0;bottom:0;background:linear-gradient(transparent,rgba(0,0,0,.6));color:#fff;font-size:9px;padding:14px 7px 5px;line-height:1.2;}
+.nlP .gal{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:12px;}
+.nlP .gal .g{aspect-ratio:4/3;border-radius:12px;background-size:cover;background-position:center;background-color:#efe3cf;position:relative;overflow:hidden;}
+.nlP .gal .g .gc{position:absolute;left:0;right:0;bottom:0;background:linear-gradient(transparent,rgba(0,0,0,.6));color:#fff;font-size:11px;padding:18px 10px 8px;line-height:1.25;}
 .nlP .muted{color:var(--muted);font-size:12px;font-style:italic;}
 .nlP .foot{display:flex;justify-content:space-between;align-items:center;gap:16px;padding:2px 6px;}
 .nlP .foot .l{font-family:'Jost',sans-serif;font-size:10.5px;letter-spacing:1.5px;text-transform:uppercase;color:var(--maroon);font-weight:600;}
@@ -127,59 +130,51 @@ function NewsletterStandard({ doc }){
           : (<span className="phtxt">[ featured photo — add one in the Photos step ]</span>)}
       </div>
 
-      <div className="grid">
-        <div className="col">
-          <div className="card">
-            <div className="tab" style={{background:'var(--maroon)'}}><i className="ic"></i><h2>Highlight</h2></div>
-            <div className="cbody">
-              {(intro.headline || intro.body || intro.polished)
-                ? (<><p className="lead">{intro.headline}</p><p>{intro.polished || intro.body}</p></>)
-                : <p className="muted">Add your headline in the Highlight step.</p>}
-            </div>
-          </div>
-          <div className="card">
-            <div className="tab" style={{background:'var(--olive)'}}><i className="ic"></i><h2>{L.classTab}</h2></div>
-            <div className="cbody">
-              {acts.length ? (
-                <div className="classes">
-                  {acts.map((it,i)=>(
-                    <div className="cls" key={i}>
-                      <span className="pill" style={{background: PILL_COLORS[it.subject]||CYCLE[i%5]}}>{it.subject}</span>
-                      <span className="ct">{it.polished || composeClass(it)}{it.starMoment && !it.polished ? <span className="st"> ★ {it.starMoment}</span> : null}</span>
-                    </div>
-                  ))}
-                </div>
-              ) : <p className="muted">Add class activities in the Class step.</p>}
-            </div>
+      <div className="masonry">
+        <div className="card">
+          <div className="tab" style={{background:'var(--maroon)'}}><i className="ic"></i><h2>Highlight</h2></div>
+          <div className="cbody">
+            {(intro.headline || intro.body || intro.polished)
+              ? (<><p className="lead">{intro.headline}</p><p>{intro.polished || intro.body}</p></>)
+              : <p className="muted">Add your headline in the Highlight step.</p>}
           </div>
         </div>
-
-        <div className="col">
-          <div className="card">
-            <div className="tab" style={{background:'var(--green)'}}><i className="ic"></i><h2>{L.comingTab}</h2></div>
-            <div className="cbody">
-              {events.length ? (
-                <ul className="dates">
-                  {events.map((e,i)=>{ const c=chip(e.date); return (
-                    <li key={i}><span className="chip" style={{background:CYCLE[i%5]}}><span className="d">{c.d}</span><span className="m">{c.m}</span></span>
-                      <span className="t"><b>{e.eventName}</b><span className="tg">{e.tag}{e.prepNote?` · ${e.prepNote}`:''}</span></span></li>
-                  );})}
-                </ul>
-              ) : <p className="muted">Add dates in the Coming up step.</p>}
-            </div>
-          </div>
-          <div className="card">
-            <div className="tab" style={{background:'var(--crimson)'}}><i className="ic"></i><h2>Shout-Outs</h2></div>
-            <div className="cbody">
-              {shouts.length ? (
-                <ul className="shouts">{shouts.map((s,i)=>(<li key={i}>{s.polished || `${s.studentName} — ${s.reason} (${s.category}).`}</li>))}</ul>
-              ) : <p className="muted">Add shout-outs in the Shout-outs step.</p>}
-            </div>
+        <div className="card">
+          <div className="tab" style={{background:'var(--olive)'}}><i className="ic"></i><h2>{L.classTab}</h2></div>
+          <div className="cbody">
+            {acts.length ? (
+              <div className="classes">
+                {acts.map((it,i)=>(
+                  <div className="cls" key={i}>
+                    <span className="pill" style={{background: PILL_COLORS[it.subject]||CYCLE[i%5]}}>{it.subject}</span>
+                    <span className="ct">{it.polished || composeClass(it)}{it.starMoment && !it.polished ? <span className="st"> ★ {it.starMoment}</span> : null}</span>
+                  </div>
+                ))}
+              </div>
+            ) : <p className="muted">Add class activities in the Class step.</p>}
           </div>
         </div>
-      </div>
-
-      <div className="grid">
+        <div className="card">
+          <div className="tab" style={{background:'var(--green)'}}><i className="ic"></i><h2>{L.comingTab}</h2></div>
+          <div className="cbody">
+            {events.length ? (
+              <ul className="dates">
+                {events.map((e,i)=>{ const c=chip(e.date); return (
+                  <li key={i}><span className="chip" style={{background:CYCLE[i%5]}}><span className="d">{c.d}</span><span className="m">{c.m}</span></span>
+                    <span className="t"><b>{e.eventName}</b><span className="tg">{e.tag}{e.prepNote?` · ${e.prepNote}`:''}</span></span></li>
+                );})}
+              </ul>
+            ) : <p className="muted">Add dates in the Coming up step.</p>}
+          </div>
+        </div>
+        <div className="card">
+          <div className="tab" style={{background:'var(--crimson)'}}><i className="ic"></i><h2>Shout-Outs</h2></div>
+          <div className="cbody">
+            {shouts.length ? (
+              <ul className="shouts">{shouts.map((s,i)=>(<li key={i}>{s.polished || `${s.studentName} — ${s.reason} (${s.category}).`}</li>))}</ul>
+            ) : <p className="muted">Add shout-outs in the Shout-outs step.</p>}
+          </div>
+        </div>
         <div className="card">
           <div className="tab" style={{background:'var(--plum)'}}><i className="ic"></i><h2>Ask Your Child About…</h2></div>
           <div className="cbody">
@@ -187,15 +182,16 @@ function NewsletterStandard({ doc }){
               : <p className="muted">Add prompts in the Ask your child step.</p>}
           </div>
         </div>
-        <div className="card">
-          <div className="tab" style={{background:'var(--indigo)'}}><i className="ic"></i><h2>{type==='monthly'?'From the Month':'From the Week'}</h2></div>
-          <div className="cbody">
-            {gallery.length ? (
-              <div className="gal">{gallery.slice(0,6).map((g,i)=>(
-                <div className="g" key={i} style={{backgroundImage:`url(${g.img})`}}>{g.caption && <div className="gc">{g.caption}</div>}</div>
-              ))}</div>
-            ) : <p className="muted">Add more photos and they’ll gallery here.</p>}
-          </div>
+      </div>
+
+      <div className="card">
+        <div className="tab" style={{background:'var(--indigo)'}}><i className="ic"></i><h2>{type==='monthly'?'From the Month':'From the Week'}</h2></div>
+        <div className="cbody">
+          {gallery.length ? (
+            <div className="gal">{gallery.slice(0,6).map((g,i)=>(
+              <div className="g" key={i} style={{backgroundImage:`url(${g.img})`}}>{g.caption && <div className="gc">{g.caption}</div>}</div>
+            ))}</div>
+          ) : <p className="muted">Add more photos and they’ll gallery here.</p>}
         </div>
       </div>
 
@@ -232,7 +228,7 @@ function NewsletterSpecial({ doc }){
         <div className="meta">{fmtDate(session.date)} · {session.className}</div>
       </div>
 
-      <div className={`photo${feat && feat.img?'':' ph'}`} style={{height:260}}>
+      <div className={`photo${feat && feat.img?'':' ph'}`} style={{height:340}}>
         {feat && feat.img
           ? (<><div className="img" style={{backgroundImage:`url(${feat.img})`}}></div>{feat.caption && <div className="cap">{feat.caption}</div>}</>)
           : (<span className="phtxt">[ photo of the day — add one in the Photos step ]</span>)}
