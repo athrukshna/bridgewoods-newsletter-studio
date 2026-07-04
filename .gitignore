@@ -1,0 +1,14 @@
+# dependencies
+node_modules/
+
+# vercel
+.vercel/
+
+# local env — NEVER commit real API keys
+.env
+.env.local
+.env*.local
+
+# os / editor cruft
+.DS_Store
+*.log

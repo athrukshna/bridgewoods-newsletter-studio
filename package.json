@@ -1,0 +1,14 @@
+{
+  "name": "bridgewoods-newsletter-studio",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Bridgewoods International School — Newsletter Studio (teacher tool + Claude-powered polish)",
+  "type": "module",
+  "engines": {
+    "node": ">=18"
+  },
+  "scripts": {
+    "dev": "vercel dev",
+    "deploy": "vercel --prod"
+  }
+}
