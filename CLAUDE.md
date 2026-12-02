@@ -49,7 +49,7 @@ unless the user changes their mind.
 
 ## Configuration knobs
 - Model + token cap: top of `api/polish.js` (`MODEL`, `MAX_TOKENS`). Default model is
-  `claude-sonnet-4-5`. Only change the model string to one you know exists.
+  `claude-sonnet-5-5`. Only change the model string to one you know exists.
 - The prompts themselves are built in the browser in `public/builder/ui.jsx` (`PROMPTS`), so the
   server just forwards the final prompt. This is intentional and fine.
 

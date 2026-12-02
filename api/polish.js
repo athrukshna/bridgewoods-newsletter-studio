@@ -4,7 +4,7 @@
 //
 // Set ANTHROPIC_API_KEY in your Vercel project (Settings → Environment Variables).
 
-const MODEL = 'claude-sonnet-4-5';   // fast + high quality; change if you like
+const MODEL = 'claude-sonnet-5-5';   // fast + high quality; change if you like
 const MAX_TOKENS = 300;
 
 // --- Simple in-memory rate limiting -------------------------------------
